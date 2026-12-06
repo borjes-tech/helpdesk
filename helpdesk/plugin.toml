@@ -2,7 +2,7 @@
 name = "helpdesk"
 icon_path = "assets/logo.svg"
 label = "Helpdesk"
-version = "0.1.0"
+version = "0.1.1"
 description = "Teams, agents, priorities, ticket types, tags and helpdesk settings."
 long_description = """
 Teams, agents, priorities, ticket types, tags and helpdesk settings. Written in Rust.
@@ -60,3 +60,7 @@ version = "0.1"
 [plugin.meta]
 kind = "addon"
 workspace = "helpdesk"
+
+# Each record belongs to the company it was made in (the `company` plugin provides the scope).
+[data]
+isolation = "company.company"

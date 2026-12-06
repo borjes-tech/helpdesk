@@ -2,7 +2,7 @@
 name = "helpdesk_email"
 icon_path = "assets/logo.svg"
 label = "Email"
-version = "0.1.0"
+version = "0.1.1"
 description = "Mail into tickets: mailboxes that route by team, type and priority, a block list, quoted-reply trimming and a retrying inbox."
 long_description = """
 Aether sends mail itself but does not fetch it, so mail arrives by being posted: a provider's inbound webhook (generic
@@ -49,3 +49,7 @@ version = "0.1"
 [plugin.meta]
 kind = "addon"
 workspace = "helpdesk"
+
+# Each record belongs to the company it was made in (the `company` plugin provides the scope).
+[data]
+isolation = "company.company"

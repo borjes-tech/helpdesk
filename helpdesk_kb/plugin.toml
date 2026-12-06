@@ -2,7 +2,7 @@
 name = "helpdesk_kb"
 icon_path = "assets/logo.svg"
 label = "Knowledge base"
-version = "0.1.0"
+version = "0.1.1"
 description = "Help articles with revisions and review, for the public, customers or agents, with ranked search, feedback and ticket deflection."
 long_description = """
 Articles are written in Markdown by agents, reviewed and published by managers, kept as revisions, and shown to the
@@ -46,3 +46,7 @@ version = "0.1"
 [plugin.meta]
 kind = "addon"
 workspace = "helpdesk"
+
+# Each record belongs to the company it was made in (the `company` plugin provides the scope).
+[data]
+isolation = "company.company"

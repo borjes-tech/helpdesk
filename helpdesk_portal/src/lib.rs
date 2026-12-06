@@ -169,7 +169,7 @@ fn reopen(input: Open) -> Result<Value> {
 handler! {
     /// Name of the business, for the page heading.
     fn portal_info(_: Empty) -> Value {
-        let company: Option<Record> = plugins::call("company", "get_default_company", &json!({})).unwrap_or(None);
+        let company: Option<Record> = plugins::call("company", "get_working_company", &json!({})).unwrap_or(None);
         let name = company.and_then(|c| plugins::call::<Value>("helpdesk", "get_settings", &json!({ "id": c["id"] })).ok()).and_then(|s| s.get("business_name").and_then(Value::as_str).map(str::to_string));
         Ok(json!({ "business_name": name, "signed_in": signed_in()? }))
     }

@@ -2,7 +2,7 @@
 name = "helpdesk_portal"
 icon_path = "assets/logo.svg"
 label = "Customer portal"
-version = "0.1.1"
+version = "0.1.2"
 description = "Search the help centre, ask for help, and follow, answer, rate and reopen a request, with or without an account."
 long_description = """
 The customer side of the helpdesk. Customers search the help centre first and ask only if it did not answer; the form

@@ -2,7 +2,7 @@
 name = "helpdesk_csat"
 icon_path = "assets/logo.svg"
 label = "Satisfaction"
-version = "0.1.0"
+version = "0.1.1"
 description = "Satisfaction surveys sent when a ticket is solved, answered from an emailed link, with reminders, alerts on low ratings and reports."
 long_description = """
 When a ticket is resolved (or closed) and the company has surveys switched on in the helpdesk settings, the customer
@@ -73,3 +73,7 @@ version = "0.1"
 [plugin.meta]
 kind = "addon"
 workspace = "helpdesk"
+
+# Each record belongs to the company it was made in (the `company` plugin provides the scope).
+[data]
+isolation = "company.company"

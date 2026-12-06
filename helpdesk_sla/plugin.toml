@@ -2,7 +2,7 @@
 name = "helpdesk_sla"
 icon_path = "assets/logo.svg"
 label = "Service levels"
-version = "0.1.0"
+version = "0.1.1"
 description = "Business-hours SLA policies and clocks that pause while a ticket waits, warn before they run out and record misses."
 long_description = """
 A policy says how fast a ticket must get its first reply and its resolution, by priority, for the tickets it matches
@@ -97,3 +97,7 @@ version = "0.1"
 [plugin.meta]
 kind = "addon"
 workspace = "helpdesk"
+
+# Each record belongs to the company it was made in (the `company` plugin provides the scope).
+[data]
+isolation = "company.company"

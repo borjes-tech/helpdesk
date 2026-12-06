@@ -2,7 +2,7 @@
 name = "helpdesk_ticket"
 icon_path = "assets/logo.svg"
 label = "Tickets"
-version = "0.1.1"
+version = "0.1.2"
 description = "Tickets with one thread of public replies and internal notes, assignment, merge and split, time, ratings and a live board."
 long_description = """
 A ticket is raised by a customer (a party) or by an agent, over any channel, and is worked in one thread of public
@@ -81,3 +81,7 @@ version = "0.1"
 [plugin.meta]
 kind = "addon"
 workspace = "helpdesk"
+
+# Each record belongs to the company it was made in (the `company` plugin provides the scope).
+[data]
+isolation = "company.company"
