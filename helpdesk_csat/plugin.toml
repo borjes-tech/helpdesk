@@ -2,7 +2,7 @@
 name = "helpdesk_csat"
 icon_path = "assets/logo.svg"
 label = "Satisfaction"
-version = "0.1.1"
+version = "0.1.2"
 description = "Satisfaction surveys sent when a ticket is solved, answered from an emailed link, with reminders, alerts on low ratings and reports."
 long_description = """
 When a ticket is resolved (or closed) and the company has surveys switched on in the helpdesk settings, the customer
@@ -13,7 +13,7 @@ satisfaction, the answer rate, the spread of ratings and results by agent, team 
 docs/design.md.
 """
 authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
-dependencies = ["helpdesk_ticket", "helpdesk"]
+dependencies = ["helpdesk_ticket", "helpdesk", "company"]
 capabilities = ["db::query", "db::mutate", "plugins::call", "events::emit", "events::subscribe", "scheduler::enqueue", "communication::send", "email::send", "notify::send"]
 access_models = [
   { name = "hd_survey", permissions = ["read", "write"] },

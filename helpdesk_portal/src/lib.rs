@@ -10,6 +10,8 @@ type Record = aether_sdk::records::Record;
 #[derive(Deserialize)]
 struct Submit {
     #[serde(default)]
+    company: Option<String>,
+    #[serde(default)]
     name: Option<String>,
     #[serde(default)]
     email: Option<String>,
@@ -24,6 +26,8 @@ struct Submit {
 
 #[derive(Deserialize)]
 struct Open {
+    #[serde(default)]
+    company: Option<String>,
     reference: String,
     #[serde(default)]
     key: Option<String>,
@@ -31,6 +35,8 @@ struct Open {
 
 #[derive(Deserialize)]
 struct Write {
+    #[serde(default)]
+    company: Option<String>,
     reference: String,
     #[serde(default)]
     key: Option<String>,
@@ -39,6 +45,8 @@ struct Write {
 
 #[derive(Deserialize)]
 struct Rating {
+    #[serde(default)]
+    company: Option<String>,
     reference: String,
     #[serde(default)]
     key: Option<String>,
@@ -50,6 +58,8 @@ struct Rating {
 #[derive(Deserialize, Default)]
 struct Browse {
     #[serde(default)]
+    company: Option<String>,
+    #[serde(default)]
     q: Option<String>,
     #[serde(default)]
     filter: Option<Value>,
@@ -59,6 +69,27 @@ struct Browse {
     limit: Option<u32>,
     #[serde(default)]
     offset: Option<u32>,
+}
+
+/// Only the company, for the functions that need nothing else.
+#[derive(Deserialize, Default)]
+struct Scope {
+    #[serde(default)]
+    company: Option<String>,
+}
+
+/// A visitor on a company's own pages (`/support/for/<address>/...`) is served in that company: its help centre, its
+/// helpdesk data, its settings. The company plugin decides whether the address is one; a signed-in person works in the
+/// company they chose, so an address in the link changes nothing for them.
+fn enter(company: &Option<String>) -> Result<()> {
+    let Some(code) = company.as_deref().map(str::trim).filter(|c| !c.is_empty()) else {
+        return Ok(());
+    };
+    if signed_in()? {
+        return Ok(());
+    }
+    let found: Option<Value> = plugins::call("company", "visit_company", &json!({ "code": code, "plugin": "helpdesk" }))?;
+    found.map(|_| ()).ok_or_else(|| Error::msg("there is no help centre at this address"))
 }
 
 /// How the caller is allowed to see a request: with the key from the email, or because it is theirs.
@@ -166,50 +197,110 @@ fn reopen(input: Open) -> Result<Value> {
     }
 }
 
+#[derive(Deserialize)]
+struct Article {
+    #[serde(default)]
+    company: Option<String>,
+    slug: String,
+}
+
+#[derive(Deserialize)]
+struct Survey {
+    #[serde(default)]
+    company: Option<String>,
+    token: String,
+    #[serde(default)]
+    rating: Option<i64>,
+    #[serde(default)]
+    comment: Option<String>,
+}
+
 handler! {
+    /// One help article of the company whose pages these are.
+    fn portal_article(input: Article) -> Value {
+        enter(&input.company)?;
+        plugins::call("helpdesk_kb", "kb_article", &json!({ "slug": input.slug }))
+    }
+
+    /// A reader says an article helped (the buttons on the article page send its route values).
+    fn portal_article_helpful(input: Article) -> Value {
+        enter(&input.company)?;
+        plugins::call("helpdesk_kb", "kb_mark_helpful", &json!({ "slug": input.slug }))
+    }
+
+    fn portal_article_unhelpful(input: Article) -> Value {
+        enter(&input.company)?;
+        plugins::call("helpdesk_kb", "kb_mark_unhelpful", &json!({ "slug": input.slug }))
+    }
+
+    /// The satisfaction survey a customer was sent, in the company that sent it.
+    fn portal_survey(input: Survey) -> Value {
+        enter(&input.company)?;
+        ask("helpdesk_csat", "csat_get", &json!({ "token": input.token }), "this survey link is not valid")
+    }
+
+    fn portal_survey_submit(input: Survey) -> Value {
+        enter(&input.company)?;
+        ask("helpdesk_csat", "csat_submit", &json!({ "token": input.token, "rating": input.rating, "comment": input.comment }), "this survey could not be answered")
+    }
+
     /// Name of the business, for the page heading.
-    fn portal_info(_: Empty) -> Value {
-        let company: Option<Record> = plugins::call("company", "get_working_company", &json!({})).unwrap_or(None);
+    fn portal_info(input: Scope) -> Value {
+        enter(&input.company)?;
+        let company: Option<Value> = plugins::call("company", "current_company", &json!({})).unwrap_or(None);
         let name = company.and_then(|c| plugins::call::<Value>("helpdesk", "get_settings", &json!({ "id": c["id"] })).ok()).and_then(|s| s.get("business_name").and_then(Value::as_str).map(str::to_string));
         Ok(json!({ "business_name": name, "signed_in": signed_in()? }))
     }
 
     /// The help centre's search, as the caller is allowed to see it.
     fn portal_articles(input: Browse) -> Value {
+        enter(&input.company)?;
         plugins::call("helpdesk_kb", "kb_articles", &json!({ "q": input.q, "filter": input.filter, "category": input.category, "limit": input.limit, "offset": input.offset }))
     }
 
-    fn portal_ticket_types(_: Empty) -> Vec<Value> {
+    fn portal_ticket_types(input: Scope) -> Vec<Value> {
+        enter(&input.company)?;
         plugins::call("helpdesk", "public_ticket_types", &json!({}))
     }
 
     fn portal_submit(input: Submit) -> Value {
-        submit(input)
+        enter(&input.company)?;
+        let company = input.company.clone();
+        let mut made = submit(input)?;
+        // The page sends the customer on to the request under the same company address.
+        made["company"] = json!(company);
+        Ok(made)
     }
 
     /// Check a reference and key; answers them back for the page to open.
     fn portal_find(input: Open) -> Value {
+        enter(&input.company)?;
         let seen = view(&input.reference, input.key.as_deref())?;
-        Ok(json!({ "reference": seen["reference"], "key": input.key.unwrap_or_else(|| "-".into()) }))
+        Ok(json!({ "reference": seen["reference"], "key": input.key.unwrap_or_else(|| "-".into()), "company": input.company }))
     }
 
     fn portal_view(input: Open) -> Value {
+        enter(&input.company)?;
         view(&input.reference, input.key.as_deref())
     }
 
     fn portal_messages(input: Open) -> Vec<Value> {
+        enter(&input.company)?;
         Ok(view(&input.reference, input.key.as_deref())?["messages"].as_array().cloned().unwrap_or_default())
     }
 
     fn portal_reply(input: Write) -> Value {
+        enter(&input.company)?;
         reply(input)
     }
 
     fn portal_rate(input: Rating) -> Value {
+        enter(&input.company)?;
         rate(input)
     }
 
     fn portal_reopen(input: Open) -> Value {
+        enter(&input.company)?;
         reopen(input)
     }
 

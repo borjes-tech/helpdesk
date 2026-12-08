@@ -2,7 +2,7 @@
 name = "helpdesk_portal"
 icon_path = "assets/logo.svg"
 label = "Customer portal"
-version = "0.1.2"
+version = "0.2.1"
 description = "Search the help centre, ask for help, and follow, answer, rate and reopen a request, with or without an account."
 long_description = """
 The customer side of the helpdesk. Customers search the help centre first and ask only if it did not answer; the form
@@ -16,7 +16,7 @@ authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["helpdesk_ticket", "helpdesk_kb", "helpdesk", "company"]
 capabilities = ["plugins::call"]
 access_models = []
-public_functions = ["portal_info", "portal_articles", "portal_ticket_types", "portal_submit", "portal_find", "portal_view", "portal_messages", "portal_reply", "portal_rate", "portal_reopen", "portal_my"]
+public_functions = ["portal_article", "portal_article_helpful", "portal_article_unhelpful", "portal_survey", "portal_survey_submit", "portal_info", "portal_articles", "portal_ticket_types", "portal_submit", "portal_find", "portal_view", "portal_messages", "portal_reply", "portal_rate", "portal_reopen", "portal_my"]
 public_capabilities = ["plugins::call"]
 is_builtin = false
 wasm_file = "out/plugin.wasm"

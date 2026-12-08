@@ -183,8 +183,9 @@ pub fn settings_for(company: &str) -> Value {
         .unwrap_or_else(|_| json!({ "auto_close_days": 7, "send_acknowledgement": true }))
 }
 
+/// The company the caller works in (a visitor on a company's public pages is in that one), else the default.
 pub fn default_company() -> Result<String> {
-    let found: Option<Record> = plugins::call("company", "get_default_company", &json!({}))?;
+    let found: Option<Record> = plugins::call("company", "current_company", &json!({}))?;
     found.and_then(|c| text(&c, "id").map(str::to_string)).ok_or_else(|| Error::msg("set up a company first"))
 }
 
@@ -291,7 +292,12 @@ pub fn identify(customer: Option<String>, name: Option<String>, email: Option<St
 pub fn track_link(ticket: &Record, settings: &Value) -> Option<String> {
     let base = settings.get("portal_url").and_then(Value::as_str).filter(|b| !b.trim().is_empty())?;
     let key = text(ticket, "access_key")?;
-    Some(format!("{}/support/track/{}/{}", base.trim_end_matches('/'), text(ticket, "reference")?, key))
+    // A company with public pages of its own is followed under its portal address.
+    let slug = text(ticket, "company")
+        .and_then(|id| plugins::call::<Option<Record>>("company", "get_company", &json!({ "id": id })).ok().flatten())
+        .and_then(|c| text(&c, "portal_slug").map(str::trim).filter(|s| !s.is_empty()).map(str::to_string));
+    let prefix = slug.map(|s| format!("/for/{s}")).unwrap_or_default();
+    Some(format!("{}/support{prefix}/track/{}/{}", base.trim_end_matches('/'), text(ticket, "reference")?, key))
 }
 
 /// The thank-you email, best effort.

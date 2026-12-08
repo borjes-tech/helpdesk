@@ -1,0 +1,15 @@
+<page route="/support/for/{company}/article/{slug}" title="Article" public="true" menu="false">
+  <view type="form" source="portal_article">
+    <header>
+      <button label="This helped" function="portal_article_helpful"/>
+      <button label="This did not help" function="portal_article_unhelpful"/>
+    </header>
+    <group title="Article" cols="2">
+      <field name="title" label="Title" readonly="true" colspan="2"/>
+      <field name="category_name" label="Topic" readonly="true"/>
+      <field name="published_at" label="Published" fieldType="datetime" readonly="true"/>
+      <field name="summary" label="Summary" readonly="true" colspan="2"/>
+      <field name="body" label="Article" fieldType="markdown" readonly="true" colspan="2"/>
+    </group>
+  </view>
+</page>

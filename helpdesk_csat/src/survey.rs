@@ -304,7 +304,14 @@ fn csat_enabled(ticket: &Record) -> bool {
 fn link(token: &str, ticket: &Record) -> String {
     let company = text(ticket, "company").unwrap_or_default();
     let base = plugins::call::<Value>("helpdesk", "get_settings", &json!({ "id": company })).ok().and_then(|s| s.get("portal_url").and_then(Value::as_str).map(|b| b.trim_end_matches('/').to_string())).unwrap_or_default();
-    format!("{base}/support/rate/{token}")
+    // The survey runs in the ticket's company; with a portal address, the link opens that company's page.
+    let address = plugins::call::<Value>("company", "current_company", &json!({}))
+        .ok()
+        .and_then(|c| c.get("portal_slug").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_string));
+    match address {
+        Some(address) => format!("{base}/support/for/{address}/rate/{token}"),
+        None => format!("{base}/support/rate/{token}"),
+    }
 }
 
 fn deliver(response: &Record, survey: &Record, ticket: &Record, reminder: bool) -> Option<String> {

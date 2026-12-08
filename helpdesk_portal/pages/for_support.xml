@@ -1,0 +1,10 @@
+<page route="/support/for/{company}" title="Support" public="true" menu="false" icon="life-buoy">
+  <view type="list" source="portal_articles" page_size="10" open="/support/for/{company}/article/{slug}" create="/support/for/{company}/new" create_label="Ask for help">
+    <search fields="title,summary"/>
+    <columns>
+      <column field="title" label="Help article"/>
+      <column field="summary" label="About"/>
+    </columns>
+    <empty title="No answer yet?" description="Ask for help and we will reply."/>
+  </view>
+</page>

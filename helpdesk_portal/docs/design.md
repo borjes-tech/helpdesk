@@ -15,6 +15,22 @@ a visitor can do only what those plugins allow visitors, and a signed-in custome
    customer the key is `-`: the reference alone opens their own request; nobody else's.
 4. `/support/find` opens a request from a reference and key; `/support/my` lists a signed-in customer's requests.
 
+## One address per company
+
+A company that wants public pages gives itself a **portal address** (the company's `portal_slug`, such as `shop-two`; set
+it on the company's page). Its customers then use the same pages under `/support/for/<address>`: `.../new`, `.../find`,
+`.../track/{reference}/{key}` (with `/reply` and `/rate`) and `.../article/{slug}`. Every portal function takes the
+address as `company`; the first thing it does is ask the `company` plugin to send the visitor into that company
+(`visit_company`), and from then on the request, the plugins it calls and the background job it queues all read and write
+in that company's database. An address no company has, a company that lists its plugins without the helpdesk, or an
+archived company answers "there is no help centre at this address". Without an address a visitor is in the default
+company, as before. A signed-in customer works in the company they chose and the address changes nothing for them. The
+acknowledgement email's tracking link carries the address.
+
+An article under the address has its own "this helped" buttons (`portal_article_helpful`, `portal_article_unhelpful`).
+A satisfaction survey of a company with an address links to `/support/for/<address>/rate/{token}` (`portal_survey`,
+`portal_survey_submit`); without an address it stays at `/support/rate/{token}`.
+
 ## Access
 
 Anonymous visitors reach the portal functions in `public_functions`; each forwards to a ticket function that checks the
