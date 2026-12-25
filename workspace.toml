@@ -1,7 +1,7 @@
 [workspace]
 name = "helpdesk"
 label = "Helpdesk"
-version = "0.1.0"
+version = "0.1.1"
 description = "Tickets, SLA, canned replies, knowledge base, customer portal, email, CSAT and automations."
 long_description = """
 Helpdesk addons for Aether. Customers are party-owned; every ticket carries public replies and
