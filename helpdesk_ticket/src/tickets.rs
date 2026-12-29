@@ -198,13 +198,11 @@ fn default_priority(settings: &Value) -> Option<String> {
 }
 
 fn party_by_email(email: &str) -> Option<Record> {
-    let rows: Vec<Record> = plugins::call("party", "search", &json!({ "q": email })).ok()?;
-    let mut hits = rows.into_iter().filter(|p| text(p, "email").is_some_and(|e| e.eq_ignore_ascii_case(email)));
-    let first = hits.next()?;
-    if hits.next().is_some() {
-        None
-    } else {
-        Some(first)
+    // The directory keeps addresses in lower case.
+    let found: Value = plugins::call("party", "search", &json!({ "filter": { "email": email.trim().to_lowercase() }, "limit": 2 })).ok()?;
+    match found["rows"].as_array()?.as_slice() {
+        [only] => serde_json::from_value(only.clone()).ok(),
+        _ => None, // nobody, or an address several people share
     }
 }
 

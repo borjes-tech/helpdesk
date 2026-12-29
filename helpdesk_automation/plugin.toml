@@ -2,7 +2,8 @@
 name = "helpdesk_automation"
 icon_path = "assets/logo.svg"
 label = "Automation"
-version = "0.1.1"
+version = "0.1.2"
+aether = ">=0.0.1, <=1.0.0"
 description = "Rules that act on tickets when something happens or time passes, one-click macros, a dry run and a log of every run."
 long_description = """
 A rule watches one kind of moment (a ticket is created, a customer or an agent replies, the state or owner changes,

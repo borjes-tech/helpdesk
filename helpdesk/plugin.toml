@@ -2,7 +2,8 @@
 name = "helpdesk"
 icon_path = "assets/logo.svg"
 label = "Helpdesk"
-version = "0.1.1"
+version = "0.1.2"
+aether = ">=0.0.1, <=1.0.0"
 description = "Teams, agents, priorities, ticket types, tags and helpdesk settings."
 long_description = """
 Teams, agents, priorities, ticket types, tags and helpdesk settings. Written in Rust.
