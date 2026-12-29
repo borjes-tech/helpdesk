@@ -2,7 +2,8 @@
 name = "helpdesk_canned"
 icon_path = "assets/logo.svg"
 label = "Canned replies"
-version = "0.1.1"
+version = "0.1.2"
+aether = ">=0.0.1, <=1.0.0"
 description = "Reusable replies with merge fields, shared personally, by team or with everyone, suggested for the ticket at hand."
 long_description = """
 Agents keep the answers they write again and again. A reply is personal, shared with a team, or shared with everyone;

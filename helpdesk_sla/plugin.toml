@@ -2,7 +2,8 @@
 name = "helpdesk_sla"
 icon_path = "assets/logo.svg"
 label = "Service levels"
-version = "0.1.1"
+version = "0.1.2"
+aether = ">=0.0.1, <=1.0.0"
 description = "Business-hours SLA policies and clocks that pause while a ticket waits, warn before they run out and record misses."
 long_description = """
 A policy says how fast a ticket must get its first reply and its resolution, by priority, for the tickets it matches
